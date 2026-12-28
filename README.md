@@ -434,3 +434,9 @@ MULTI-AGENT-SETUP.md           multi-tool notes
 ```
 
 PIDA follows the `CLAUDE.md` and `.claude/skills/<name>/SKILL.md` conventions of Claude Code. Check the current syntax against the official documentation for your installed version.
+
+## About MagnusMinds
+
+Built by [MagnusMinds IT Solution](https://github.com/magnusminds), a software engineering company working with .NET, Azure, AI and cloud technologies.
+
+[AI agent development services](https://www.magnusminds.net/ai-agent-development-services) · [AI development services](https://www.magnusminds.net/ai-development-services) · [Contact us](https://www.magnusminds.net/contact-us)
