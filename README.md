@@ -17,6 +17,7 @@ PIDA is plain Markdown skills plus a few standard-library Python and shell helpe
 - [Step 1: Install](#step-1-install)
 - [Step 2: Quick start](#step-2-quick-start)
 - [How it works](#how-it-works)
+- [Architecture](#architecture)
 - [Commands](#commands)
 - [Specialist skills](#specialist-skills)
 - [Everyday workflows](#everyday-workflows)
@@ -179,6 +180,56 @@ Three ideas run through everything:
 - **Evidence over claims.** A README, ticket, or TODO is a lead, not proof. A feature is `Implemented` only when its code path is traced and tested.
 - **Knowledge lives in the repo.** The agent's understanding is saved as reviewable Markdown next to the code, so it survives across sessions, people, and tools.
 - **Safe autonomy.** Routine local work proceeds without prompts. Destructive, shared, or external actions always need your approval.
+
+---
+
+## Architecture
+
+PIDA has no runtime of its own and makes no model API calls. The AI coding agent you already use supplies the language model; PIDA supplies the instructions it follows and the files it reads and writes.
+
+```mermaid
+flowchart TB
+    U[Developer] -->|command or request| H[AI coding agent and its LLM]
+    I[AGENTS.md and CLAUDE.md<br/>operating contract] --> H
+    S[Skills<br/>.agents/skills] --> H
+    H --> R[(Your repository)]
+    H <--> K[(docs/project-intelligence<br/>project-management)]
+    H -->|Claude Code only| SA[Subagents]
+    SA -->|reports| H
+```
+
+| Layer | Contents | Role |
+|---|---|---|
+| Contract | `AGENTS.md`, `CLAUDE.md` | Rules every session follows |
+| Skills | `.agents/skills/`, with adapter copies per tool | Step-by-step workflows such as audit, plan and review |
+| Subagents | `.claude/agents/` | Isolated helpers for Claude Code |
+| Memory | `docs/project-intelligence/`, `project-management/` | Markdown that carries knowledge between sessions |
+
+### Agent orchestration
+
+In Claude Code, the main session delegates to three subagents. None of them edits files.
+
+```mermaid
+sequenceDiagram
+    participant D as Developer
+    participant M as Main agent
+    participant A as pida-auditor
+    participant T as pida-test-runner
+    participant V as pida-reviewer
+    D->>M: /project-audit
+    M->>A: audit one area each, in parallel
+    A-->>M: findings with source paths
+    M-->>D: knowledge base and backlog
+    D->>M: /project-implement PIDA-014
+    M->>T: run the project's checks
+    T-->>M: exact results
+    D->>M: /project-review PIDA-014
+    M->>V: review the diff independently
+    V-->>M: severity-ranked findings
+    M-->>D: verdict and next step
+```
+
+The sequence is an example: which subagents run depends on the size of the repository and the task.
 
 ---
 
@@ -439,4 +490,4 @@ PIDA follows the `CLAUDE.md` and `.claude/skills/<name>/SKILL.md` conventions of
 
 Built by [MagnusMinds IT Solution](https://github.com/magnusminds), a software engineering company working with .NET, Azure, AI and cloud technologies.
 
-[AI agent development services](https://www.magnusminds.net/ai-agent-development-services) · [AI development services](https://www.magnusminds.net/ai-development-services) · [Contact us](https://www.magnusminds.net/contact-us)
+[AI agent development services](https://www.magnusminds.net/ai-agent-development-services) · [AI development services](https://www.magnusminds.net/ai-development-services) · [Case studies](https://www.magnusminds.net/case-studies) · [Contact us](https://www.magnusminds.net/contact-us)
